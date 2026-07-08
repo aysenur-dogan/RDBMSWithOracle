@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+
+  oracle-db:
+    image: gvenzl/oracle-xe:21-slim
+    container_name: oracle-xe
+
+    ports:
+      - "1521:1521"
+
+    environment:
+      ORACLE_PASSWORD: password
+      APP_USER: APPUSER
+      APP_USER_PASSWORD: password
+
+  spring-app:
+    build: .
+
+    container_name: spring-app
+
+    depends_on:
+      - oracle-db
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:oracle:thin:@oracle-db:1521/XEPDB1
+      SPRING_DATASOURCE_USERNAME: APPUSER
+      SPRING_DATASOURCE_PASSWORD: password
